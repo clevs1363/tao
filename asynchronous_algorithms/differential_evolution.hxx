@@ -55,12 +55,12 @@ class DifferentialEvolution : public EvolutionaryAlgorithm {
         std::vector<double> last_CRi;
 
         uint32_t NP_init;   // initial population size
-        uint32_t NP_min = 4; // minimum active population size
+        uint32_t NP_min = 20; // minimum active population size
 
         // Slots never move: BOINC results carry these stable IDs. population_size
         // is the active count; all per-slot vectors retain NP_init entries.
         std::vector<uint32_t> active_ids; // sorted by stable ID
-        uint64_t reduction_interval = 10000; // reports per removal of five; 0 disables
+        uint64_t reduction_interval = 40000; // reports per removal of five; 0 disables
         uint64_t completed_evaluations = 0;
 
         bool is_active(uint32_t id) const;

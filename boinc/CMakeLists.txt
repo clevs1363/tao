@@ -16,7 +16,7 @@ include_directories(
 add_executable(tao_validator ${BOINC_INCLUDE_DIR}/sched/validator.cpp ${BOINC_INCLUDE_DIR}/sched/validate_util.cpp ${BOINC_INCLUDE_DIR}/sched/script_validator.cpp ${BOINC_INCLUDE_DIR}/lib/md5_file.cpp tao_validation_policy.cxx)
 target_link_libraries(tao_validator db_asynchronous_algorithms asynchronous_algorithms ${BOINC_SERVER_LIBRARIES} ${MYSQL_LIBRARIES})
 
-add_executable(tao_assimilator ${BOINC_INCLUDE_DIR}/sched/assimilator.cpp tao_assimilation_policy.cxx)
+add_executable(tao_assimilator ${BOINC_INCLUDE_DIR}/sched/assimilator.cpp ${BOINC_INCLUDE_DIR}/sched/validate_util.cpp tao_assimilation_policy.cxx)
 target_link_libraries(tao_assimilator ${BOINC_SERVER_LIBRARIES} ${MYSQL_LIBRARIES})
 
 #find_package(CURL REQUIRED)

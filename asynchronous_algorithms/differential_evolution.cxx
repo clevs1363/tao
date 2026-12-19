@@ -131,7 +131,7 @@ DifferentialEvolution::parse_arguments(const vector<string> &arguments) {
         H = 6; // default memory size
     }
     if (!get_argument(arguments, "--NP_min", false, NP_min)) {
-        NP_min = 4; // default minimum population
+        NP_min = 20; // default minimum population
     }
     string interval;
     if (get_argument(arguments, "--population_reduction_interval", false, interval)) {
@@ -318,7 +318,6 @@ DifferentialEvolution::new_individual(uint32_t &id, std::vector<double> &paramet
 
 void
 DifferentialEvolution::new_individual(uint32_t &id, std::vector<double> &parameters) {
-    // A generator loaded before retirement may have an older cursor.
     current_individual %= population_size;
     id = active_ids[current_individual];
     current_individual++;
@@ -327,7 +326,7 @@ DifferentialEvolution::new_individual(uint32_t &id, std::vector<double> &paramet
         current_iteration++;
     }
 
-    if (initialized_individuals < population_size) { //The search has not been fully initalized so keep generating random individuals
+    if (initialized_individuals < population_size) { // The search has not been fully initalized so keep generating random individuals
         Recombination::random_within(min_bound, max_bound, parameters, random_number_generator);
         population[id].assign(parameters.begin(), parameters.end());
         individuals_created++;
@@ -345,7 +344,7 @@ DifferentialEvolution::new_individual(uint32_t &id, std::vector<double> &paramet
             break;
 
         case PARENT_RANDOM:
-            {   //Need a block here to avoid comiler error reusing random_individual variable
+            {   // Need a block here to avoid compiler error reusing random_individual variable
                 uint32_t random_individual = random_active_id();
                 parent.assign(population[random_individual].begin(), population[random_individual].end());
             }
@@ -358,7 +357,7 @@ DifferentialEvolution::new_individual(uint32_t &id, std::vector<double> &paramet
             break;
 
         case PARENT_CURRENT_TO_RANDOM:
-            {   //Need a block here to avoid comiler error reusing random_individual variable
+            {   // Need a block here to avoid compiler error reusing random_individual variable
                 uint32_t random_individual = random_active_id();
                 for (uint32_t i = 0; i < number_parameters; i++) {
                     parent[i] = parent_scaling_factor * (population[random_individual][i] - population[id][i]);
@@ -481,8 +480,7 @@ DifferentialEvolution::new_individual(uint32_t &id, std::vector<double> &paramet
 
 bool
 DifferentialEvolution::insert_individual(uint32_t id, const std::vector<double> &parameters, double fitness, uint32_t seed) {
-    // Call once per canonical evaluation, not once per BOINC replica. Retired
-    // slots still count as completed work but must never re-enter the population.
+    // Call once per canonical evaluation, not once per BOINC replica. Retired slots still count as completed work but can't re-enter the population
     if (id >= population.size() || parameters.size() != number_parameters ||
         !std::isfinite(fitness)) return false;
     ++completed_evaluations;
@@ -531,8 +529,7 @@ DifferentialEvolution::insert_individual(uint32_t id, const std::vector<double> 
 
         modified = true;
     }
-    // Memory adaptation retains its existing report cadence. Reduction uses
-    // its own evaluation schedule, independent of iterations and improvements.
+
     if (population_size > 0 && (individuals_reported % population_size == 0)) {
         uint32_t successes_count = (uint32_t)success_pool.size();
         update_memory_from_successes();
@@ -693,7 +690,7 @@ void DifferentialEvolution::reduce_population() {
     shrink_population_to(target);
 }
 
-// Retire the worst members without moving/reusing slots referenced by workunits.
+// Retire the worst members without moving/reusing in-use slots
 void DifferentialEvolution::shrink_population_to(uint32_t new_size) {
     new_size = max(new_size, NP_min);
     if (new_size >= population_size) return;

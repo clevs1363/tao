@@ -42,7 +42,7 @@
 using namespace std;
 
 void
-DifferentialEvolutionDB::check_name(string name) throw (string) {
+DifferentialEvolutionDB::check_name(string name) {
     if (name.substr(0,3).compare("de_") != 0) {
         ostringstream err_msg;
         err_msg << "Improper name for DifferentialEvolutionDB '" << name << "' must start with 'de_'. Thrown on " << __FILE__ << ":" << __LINE__;
@@ -53,7 +53,7 @@ DifferentialEvolutionDB::check_name(string name) throw (string) {
 /**
  *  The following construct a DifferentialEvolution from a database entry
  */
-DifferentialEvolutionDB::DifferentialEvolutionDB(MYSQL *conn, string name) throw (string) {
+DifferentialEvolutionDB::DifferentialEvolutionDB(MYSQL *conn, string name) {
     check_name(name);
     this->conn = conn;
 
@@ -64,7 +64,7 @@ DifferentialEvolutionDB::DifferentialEvolutionDB(MYSQL *conn, string name) throw
     construct_from_database(oss.str());
 }
 
-DifferentialEvolutionDB::DifferentialEvolutionDB(MYSQL *conn, int id) throw (string) {
+DifferentialEvolutionDB::DifferentialEvolutionDB(MYSQL *conn, int id) {
     this->conn = conn;
 
     ostringstream oss;
@@ -75,7 +75,7 @@ DifferentialEvolutionDB::DifferentialEvolutionDB(MYSQL *conn, int id) throw (str
 }
 
 bool
-DifferentialEvolutionDB::search_exists(MYSQL *conn, string search_name) throw (string) {
+DifferentialEvolutionDB::search_exists(MYSQL *conn, string search_name) {
     ostringstream query;
     query << "SELECT id FROM differential_evolution where name = '" << search_name << "'";
 
@@ -98,7 +98,7 @@ DifferentialEvolutionDB::search_exists(MYSQL *conn, string search_name) throw (s
 }
 
 void
-DifferentialEvolutionDB::create_tables(MYSQL *conn) throw (string) {
+DifferentialEvolutionDB::create_tables(MYSQL *conn) {
     ostringstream de_query;
     de_query << "CREATE TABLE `differential_evolution` ("
                 << "    `id` int(11) NOT NULL AUTO_INCREMENT,"
@@ -171,7 +171,7 @@ DifferentialEvolutionDB::create_tables(MYSQL *conn) throw (string) {
 }
 
 void 
-DifferentialEvolutionDB::construct_from_database(string query) throw (string) {
+DifferentialEvolutionDB::construct_from_database(string query) {
     mysql_query(conn, query.c_str());
 
     if (mysql_errno(conn) != 0) {
@@ -211,7 +211,7 @@ DifferentialEvolutionDB::construct_from_database(string query) throw (string) {
 
 
 void 
-DifferentialEvolutionDB::construct_from_database(MYSQL_ROW row) throw (string) {
+DifferentialEvolutionDB::construct_from_database(MYSQL_ROW row) {
     id = atoi(row[0]);
     name = row[1];
 
@@ -256,7 +256,7 @@ DifferentialEvolutionDB::construct_from_database(MYSQL_ROW row) throw (string) {
         throw string("Invalid differential evolution population sizes in database");
     active_ids.clear();
     if (row[31] == NULL) {
-        // Migration of an unreduced search: original slots are all active.
+        // Migration of an unreduced search: original slots are all active
         if (NP_init != population_size)
             throw string("Cannot infer active IDs for an already compacted population");
         active_ids.resize(NP_init);
@@ -355,7 +355,7 @@ DifferentialEvolutionDB::construct_from_database(MYSQL_ROW row) throw (string) {
  *  Insert a created differential evolution to a database.
  */
 void
-DifferentialEvolutionDB::insert_to_database() throw (string) {
+DifferentialEvolutionDB::insert_to_database() {
     ostringstream query;
 
     query.precision(10);
@@ -432,7 +432,7 @@ DifferentialEvolutionDB::insert_to_database() throw (string) {
  *  The following constructors create new DifferentialEvolutions and insert them into the database.
  */
 //Create a differential evolution entirely from arguments
-DifferentialEvolutionDB::DifferentialEvolutionDB(MYSQL *conn, const vector<string> &arguments) throw (string) : DifferentialEvolution(arguments) {
+DifferentialEvolutionDB::DifferentialEvolutionDB(MYSQL *conn, const vector<string> &arguments) : DifferentialEvolution(arguments) {
     this->conn = conn;
     this->app_id = -1;
     get_argument(arguments, "--search_name", true, name);
@@ -441,7 +441,7 @@ DifferentialEvolutionDB::DifferentialEvolutionDB(MYSQL *conn, const vector<strin
 }
 
 //Create a differential evolution entirely from arguments
-DifferentialEvolutionDB::DifferentialEvolutionDB(MYSQL *conn, const int32_t app_id, const vector<string> &arguments) throw (string) : DifferentialEvolution(arguments) {
+DifferentialEvolutionDB::DifferentialEvolutionDB(MYSQL *conn, const int32_t app_id, const vector<string> &arguments) : DifferentialEvolution(arguments) {
     this->conn = conn;
     this->app_id = app_id;
     get_argument(arguments, "--search_name", true, name);
@@ -455,7 +455,7 @@ DifferentialEvolutionDB::DifferentialEvolutionDB( MYSQL *conn,
                                   const vector<double> &min_bound,            /* min bound is copied into the search */
                                   const vector<double> &max_bound,            /* max bound is copied into the search */
                                   const vector<string> &arguments
-                                ) throw (string) : DifferentialEvolution(min_bound, max_bound, arguments) {
+                                ) : DifferentialEvolution(min_bound, max_bound, arguments) {
     this->conn = conn;
     this->app_id = -1;
     get_argument(arguments, "--search_name", true, name);
@@ -470,7 +470,7 @@ DifferentialEvolutionDB::DifferentialEvolutionDB( MYSQL *conn,
                                   const vector<double> &min_bound,            /* min bound is copied into the search */
                                   const vector<double> &max_bound,            /* max bound is copied into the search */
                                   const vector<string> &arguments
-                                ) throw (string) : DifferentialEvolution(min_bound, max_bound, arguments) {
+                                ) : DifferentialEvolution(min_bound, max_bound, arguments) {
     this->conn = conn;
     this->app_id = app_id;
     get_argument(arguments, "--search_name", true, name);
@@ -492,7 +492,7 @@ DifferentialEvolutionDB::DifferentialEvolutionDB( MYSQL *conn,
                                                   const double crossover_rate,                                             /* crossover rate for recombination */
                                                   const bool directional,                                                  /* used for directional calculation of differential (this options is not really a recombination) */
                                                   const uint32_t maximum_iterations                                        /* default value is 0 which means no termination */
-                                                ) throw (string) : DifferentialEvolution(min_bound, max_bound, population_size, parent_selection, number_pairs, recombination_selection, parent_scaling_factor, differential_scaling_factor, crossover_rate, directional, maximum_iterations) {
+                                                ) : DifferentialEvolution(min_bound, max_bound, population_size, parent_selection, number_pairs, recombination_selection, parent_scaling_factor, differential_scaling_factor, crossover_rate, directional, maximum_iterations) {
     this->conn = conn;
     this->app_id = -1;
     this->name = name;
@@ -516,7 +516,7 @@ DifferentialEvolutionDB::DifferentialEvolutionDB( MYSQL *conn,
                                                   const double crossover_rate,                                             /* crossover rate for recombination */
                                                   const bool directional,                                                  /* used for directional calculation of differential (this options is not really a recombination) */
                                                   const uint32_t maximum_iterations                                        /* default value is 0 which means no termination */
-                                                ) throw (string) : DifferentialEvolution(min_bound, max_bound, population_size, parent_selection, number_pairs, recombination_selection, parent_scaling_factor, differential_scaling_factor, crossover_rate, directional, maximum_iterations) {
+                                                ) : DifferentialEvolution(min_bound, max_bound, population_size, parent_selection, number_pairs, recombination_selection, parent_scaling_factor, differential_scaling_factor, crossover_rate, directional, maximum_iterations) {
     this->conn = conn;
     this->app_id = app_id;
     this->name = name;
@@ -538,7 +538,7 @@ DifferentialEvolutionDB::DifferentialEvolutionDB( MYSQL *conn,
                                                  const bool directional,                                                  /* used for directional calculation of differential (this options is not really a recombination) */
                                                  const uint32_t maximum_created,                                          /* default value is 0 which means no termination */
                                                  const uint32_t maximum_reported                                          /* default value is 0 which means no termination */
-                                               ) throw (string) : DifferentialEvolution(min_bound, max_bound, population_size, parent_selection, number_pairs, recombination_selection, parent_scaling_factor, differential_scaling_factor, crossover_rate, directional, maximum_created, maximum_reported) {
+                                               ) : DifferentialEvolution(min_bound, max_bound, population_size, parent_selection, number_pairs, recombination_selection, parent_scaling_factor, differential_scaling_factor, crossover_rate, directional, maximum_created, maximum_reported) {
     this->conn = conn;
     this->app_id = -1;
     this->name = name;
@@ -561,7 +561,7 @@ DifferentialEvolutionDB::DifferentialEvolutionDB( MYSQL *conn,
                                                  const bool directional,                                                  /* used for directional calculation of differential (this options is not really a recombination) */
                                                  const uint32_t maximum_created,                                          /* default value is 0 which means no termination */
                                                  const uint32_t maximum_reported                                          /* default value is 0 which means no termination */
-                                               ) throw (string) : DifferentialEvolution(min_bound, max_bound, population_size, parent_selection, number_pairs, recombination_selection, parent_scaling_factor, differential_scaling_factor, crossover_rate, directional, maximum_created, maximum_reported) {
+                                               ) : DifferentialEvolution(min_bound, max_bound, population_size, parent_selection, number_pairs, recombination_selection, parent_scaling_factor, differential_scaling_factor, crossover_rate, directional, maximum_created, maximum_reported) {
     this->conn = conn;
     this->app_id = app_id;
     this->name = name;
@@ -574,30 +574,28 @@ DifferentialEvolutionDB::~DifferentialEvolutionDB() {
 }
 
 void
-DifferentialEvolutionDB::new_individual(uint32_t &id, vector<double> &parameters, uint32_t &seed) throw (string) {
+DifferentialEvolutionDB::new_individual(uint32_t &id, vector<double> &parameters, uint32_t &seed) {
     DifferentialEvolution::new_individual(id, parameters, seed);
     generation_dirty = true;
 }
 
 void
-DifferentialEvolutionDB::new_individual(uint32_t &id, vector<double> &parameters) throw (string) {
+DifferentialEvolutionDB::new_individual(uint32_t &id, vector<double> &parameters) {
     DifferentialEvolution::new_individual(id, parameters);
     generation_dirty = true;
 }
 
 
 bool
-DifferentialEvolutionDB::insert_individual(uint32_t id, const vector<double> &parameters, double fitness, uint32_t seed) throw (string) {
+DifferentialEvolutionDB::insert_individual(uint32_t id, const vector<double> &parameters, double fitness, uint32_t seed) {
 
     if (vector_to_string<double>(parameters).length() >= 2048 || !std::isfinite(fitness))
         return false;
-    // Synchronous DB callers generate and insert using the same object.
-    // Flush their generation cursor before reloading validator-owned state.
+    // Synchronous DB callers generate and insert using the same object, flush their generation cursor before reloading validator-owned state.
     if (generation_dirty) update_current_individual();
     if (mysql_query(conn, "START TRANSACTION")) throw string(mysql_error(conn));
     try {
-        // Serialize validators and reload authoritative state. The generator may
-        // have run since this object was cached, or another validator may shrink.
+        // Serialize validators and reload authoritative state
         ostringstream locked_search;
         locked_search << "SELECT * FROM differential_evolution WHERE id = "
                       << this->id << " FOR UPDATE";
@@ -682,7 +680,7 @@ DifferentialEvolutionDB::insert_individual(uint32_t id, const vector<double> &pa
 
 
 void
-DifferentialEvolutionDB::update_current_individual() throw (string) {
+DifferentialEvolutionDB::update_current_individual() {
     ostringstream query;
     query << " UPDATE differential_evolution"
         << " SET "
@@ -707,7 +705,7 @@ DifferentialEvolutionDB::update_current_individual() throw (string) {
 }
 
 void
-DifferentialEvolutionDB::add_searches(MYSQL *conn, int32_t app_id, vector<EvolutionaryAlgorithmDB*> &searches) throw (string) {
+DifferentialEvolutionDB::add_searches(MYSQL *conn, int32_t app_id, vector<EvolutionaryAlgorithmDB*> &searches) {
     ostringstream query;
     query << "SELECT id FROM differential_evolution WHERE app_id = " << app_id;
 
@@ -737,7 +735,7 @@ DifferentialEvolutionDB::add_searches(MYSQL *conn, int32_t app_id, vector<Evolut
 
 /** TODO: remove this and add an 'remote_finished_searches'/'remove_finished_searches' method to EvolutionaryAlgorithmBM **/
 void
-DifferentialEvolutionDB::add_unfinished_searches(MYSQL *conn, int32_t app_id, vector<EvolutionaryAlgorithmDB*> &unfinished_searches) throw (string) {
+DifferentialEvolutionDB::add_unfinished_searches(MYSQL *conn, int32_t app_id, vector<EvolutionaryAlgorithmDB*> &unfinished_searches) {
     ostringstream query;
     query << "SELECT id FROM differential_evolution WHERE app_id = " << app_id;
 
